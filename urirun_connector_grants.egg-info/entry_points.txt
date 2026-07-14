@@ -1,0 +1,2 @@
+[urirun.bindings]
+grants = urirun_connector_grants.core:urirun_bindings

@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "urirun-connector-grants"
+version = "0.1.0"
+description = "Autonomy control plane: policy:// + grant:// + unlock:// — LLM proponuje, runtime decyduje"
+requires-python = ">=3.10"
+dependencies = ["urirun", "pyyaml"]
+[project.entry-points."urirun.bindings"]
+grants = "urirun_connector_grants.core:urirun_bindings"
+[tool.setuptools]
+packages = ["urirun_connector_grants"]
