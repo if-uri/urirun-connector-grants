@@ -8,6 +8,7 @@ def test_bindings_three_schemes():
     assert any(k.startswith("unlock://") for k in b)
 
 def test_policy_modes():
+    assert core._YAML == core._DEFAULT_POLICY
     assert core.policy_check("connector.generate")["mode"] == "auto"
     assert core.policy_check("email.send")["mode"] == "approval"
     assert core.policy_check("node.restart")["mode"] == "gated"

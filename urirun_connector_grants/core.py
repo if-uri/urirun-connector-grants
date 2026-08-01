@@ -28,7 +28,8 @@ grant_conn = urirun.connector("grant", scheme="grant")
 unlock_conn = urirun.connector("unlock", scheme="unlock")
 event_conn = urirun.connector("event", scheme="event")
 
-_YAML = Path(os.environ.get("URIRUN_AUTONOMY_YAML") or "~/github/if-uri/autonomy.yaml").expanduser()
+_DEFAULT_POLICY = Path(__file__).with_name("autonomy.yaml")
+_YAML = Path(os.environ.get("URIRUN_AUTONOMY_YAML") or _DEFAULT_POLICY).expanduser()
 _GRANTS = Path(os.environ.get("URIRUN_GRANTS_STORE") or "~/.urirun/host-dashboard/grants.json").expanduser()
 _UNLOCKS = Path(os.environ.get("URIRUN_UNLOCKS_STORE") or "~/.urirun/host-dashboard/unlocks.json").expanduser()
 

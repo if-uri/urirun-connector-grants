@@ -1,0 +1,55 @@
+# Packaged default autonomy policy. Operators may replace it only through the
+# explicit URIRUN_AUTONOMY_YAML path; no ambient home-directory policy is read.
+autonomy:
+  default_level: L3_repair
+  allow_without_approval:
+    - intent.resolve
+    - route.discover
+    - connector.generate
+    - connector.smoke
+    - connector.publish_public
+    - package.install_from_if_uri
+    - registry.rebuild
+    - worker.reload
+    - local_artifact.create
+    - test.run
+    - ticket.create
+    - ticket.triage
+    - fleet.diff
+    - fleet.reconcile_dry_run
+    - inquiry.rootcause
+    - reflection.evaluate
+    - skill.promote
+    - llm.completion
+    - pip.install
+    - git.clone
+    - git.push
+    - gh.repo.create
+    - metadata.read
+    - transcript.read
+    - draft.prepare
+    - vendor.search
+    - order.draft
+    - vision.inspect
+    - strategy.propose
+  allow_with_runtime_gate:
+    - node.restart
+    - connector.install_on_node
+    - fleet.reconcile_execute
+    - mailbox.move_to_spam
+    - systemd.service_manage
+    - pypi.publish
+  require_human_approval:
+    - email.send
+    - linkedin.publish
+    - fiverr.order
+    - payment.confirm
+    - file.delete
+    - credential.create
+    - credential.export
+    - production.deploy
+  never_auto:
+    - read_plaintext_passwords
+    - bypass_auth
+    - disable_security_policy
+    - exfiltrate_secrets
