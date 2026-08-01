@@ -20,7 +20,8 @@ from typing import Any
 _NEVER = frozenset({"exfiltrate_secrets", "credential.export", "credential.create", "secret.read_plaintext",
                     "read_plaintext_passwords", "bypass_auth", "disable_security_policy", "wipe_disk"})
 
-_PROFILES = Path(os.environ.get("URIRUN_GRANT_PACKS_YAML") or "~/github/if-uri/grant_packs.yaml").expanduser()
+_PACKAGED_PROFILES = Path(__file__).with_name("grant_packs.yaml")
+_PROFILES = Path(os.environ.get("URIRUN_GRANT_PACKS_YAML") or _PACKAGED_PROFILES).expanduser()
 _ACTIVE = Path(os.environ.get("URIRUN_GRANT_PACK_ACTIVE") or "~/.urirun/host-dashboard/grant-pack-active.json").expanduser()
 _KEYFILE = Path(os.environ.get("URIRUN_GRANT_ISSUER_KEY") or "~/.urirun/host-dashboard/grant-issuer.key").expanduser()
 

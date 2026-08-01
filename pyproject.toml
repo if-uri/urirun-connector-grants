@@ -11,3 +11,5 @@ dependencies = ["urirun", "pyyaml"]
 grants = "urirun_connector_grants.core:urirun_bindings"
 [tool.setuptools]
 packages = ["urirun_connector_grants"]
+[tool.setuptools.package-data]
+urirun_connector_grants = ["grant_packs.yaml"]

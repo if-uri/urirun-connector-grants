@@ -1,0 +1,114 @@
+# Versioned default grant profiles shipped with the connector. Operators may select
+# another file explicitly with URIRUN_GRANT_PACKS_YAML; there is no ambient home-path fallback.
+profiles:
+  infra-proxy-test:
+    description: Test infrastructure and proxy with broad read/install access, without risky actions
+    ttl_minutes: 120
+    subjects:
+      agents: ["koru-worker-*", "verifier-*", "proxy-test-runner", "main-agent"]
+      nodes: ["host", "docker-*", "lenovo"]
+    allow:
+      actions: [test.run, smoke.run, proxy.egress.test, pip.install, git.clone, git.push,
+                llm.completion, connector.generate, connector.smoke, registry.rebuild,
+                work.claim_next, intent.resolve, vision.inspect, reflection.evaluate]
+    egress:
+      allow: [github.com, api.github.com, pypi.org, files.pythonhosted.org, openrouter.ai]
+      gated: [upload.pypi.org, linkedin.com, fiverr.com]
+      deny: ["*"]
+    gated:
+      actions: [pypi.publish, production.deploy]
+    deny:
+      actions: [credential.export, secret.read_plaintext, payment.confirm, email.send,
+                linkedin.publish, fiverr.order, file.delete, shell.unrestricted]
+    secret_allow: [secret://openrouter/api-key, secret://github/token-ci]
+    constraints:
+      require_trace: true
+      require_provenance: true
+      require_work_lease: true
+      max_runtime_minutes: 120
+      kill_switch: true
+
+  dev-breakglass:
+    description: Short-lived emergency grant with secrets, payments and irreversible actions still gated
+    ttl_minutes: 60
+    subjects:
+      agents: ["koru-worker-*", "main-agent", "verifier-*"]
+      nodes: ["host", "docker-*", "lenovo"]
+    allow:
+      actions: [test.run, smoke.run, connector.generate, connector.install_on_node, registry.rebuild,
+                node.restart, repo.edit, repo.commit, pull_request.create, proxy.egress.test,
+                llm.completion, pip.install, git.clone, git.push, work.claim_next]
+      uri_patterns: ["*://**"]
+    egress:
+      allow: ["*"]
+    gated:
+      actions: [email.send, linkedin.publish, fiverr.order, pypi.publish, payment.confirm,
+                file.delete, production.deploy]
+    deny:
+      actions: [credential.export, secret.read_plaintext, bypass_auth, disable_security_policy,
+                exfiltrate_secrets, wipe_disk, destructive_without_backup]
+    constraints:
+      require_trace: true
+      require_provenance: true
+      require_work_lease: true
+      require_postcondition: true
+      require_artifact_backup_for_delete: true
+      record_all_external_requests: true
+      kill_switch: true
+
+  chaos-lab:
+    description: Full grant only inside an isolated sandbox with fake secrets and no host access
+    ttl_minutes: 30
+    sandbox_required: true
+    subjects:
+      agents: ["*"]
+      nodes: ["sandbox-*"]
+    allow:
+      actions: ["*"]
+      uri_patterns: ["*://**"]
+    egress:
+      allow: ["*"]
+    deny:
+      actions: [wipe_disk]
+    constraints:
+      sandbox_only: true
+      fake_secrets_only: true
+      no_home_access: true
+      no_docker_socket: true
+      no_production_tokens: true
+      require_trace: true
+      ttl_minutes: 30
+      kill_switch: true
+
+  optimistic-autonomy:
+    description: Broad default autonomy narrowed by containment while never-auto actions remain denied
+    ttl_minutes: 240
+    default_decision: allow
+    subjects:
+      agents: ["koru-worker-*", "main-agent", "verifier-*"]
+      nodes: ["host", "docker-*", "lenovo"]
+    allow:
+      uri_patterns: ["*://**"]
+      actions: [query, command, test.run, smoke.run, connector.generate, connector.install_on_node,
+                registry.rebuild, repo.edit, repo.commit, pull_request.create, node.restart,
+                fleet.reconcile, proxy.egress.test, llm.completion, local_artifact.create,
+                mailbox.move_to_spam, work.claim_next, pip.install, media.download, git.clone, git.push]
+    egress:
+      allow: ["*"]
+    gated:
+      actions: [pypi.publish, repo.merge, production.deploy, email.send, linkedin.publish,
+                fiverr.order, payment.confirm, file.delete]
+    deny:
+      actions: [credential.export, secret.read_plaintext, exfiltrate_secrets, bypass_auth,
+                disable_policy, disable_audit, destructive_without_backup, wipe_disk, change_never_auto]
+    constraints:
+      require_trace: true
+      require_provenance: true
+      require_work_lease: true
+      require_postcondition_for: [command, external, mutation, node, repo, file, mailbox]
+      inspect_egress_payload: true
+      block_secret_patterns: true
+      record_all_external_requests: true
+      anomaly_response: {low: log, medium: narrow_scope, high: quarantine_scope, critical: deny_and_escalate}
+      release_conditions: [rootcause_done, smoke_passed, no_repeat_failure, human_or_twin_approval_if_high]
+      kill_switch: true
